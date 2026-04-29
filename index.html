@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Miranda | Rezervasyon ve AI Asistan</title>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet" />
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap");
+
+    :root{
+      --primary:#0f1a2c;--accent:#f6ac0f;--accent-dark:#d18c00;
+      --dark:#0f172a;--muted:#64748b;--light:#f8fafc;--white:#fff;
+      --danger:#dc2626;--success:#16a34a;--border:#dbe3ee;
+      --shadow:0 18px 45px rgba(15,23,42,.14);
+      --header:"Playfair Display",serif;--max:1200px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:Poppins,sans-serif;color:var(--dark);background:var(--white)}
+    body.dark{--dark:#f8fafc;--muted:#cbd5e1;--light:#111827;--white:#172033;--border:rgba(226,232,240,.18);background:#0b1120}
+    img{width:100%;display:block}
+    a{text-decoration:none;color:inherit}
+    button,input,select,textarea{font:inherit}
+    .section{max-width:var(--max);margin:auto;padding:5rem 1rem}
+    .sub{font-weight:700;letter-spacing:.08em;color:var(--muted);margin-bottom:.5rem}
+    .title{font-family:var(--header);font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.08}
+    .desc{margin-top:1rem;color:var(--muted);line-height:1.75}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.9rem 1.35rem;border:0;border-radius:999px;color:#fff;background:linear-gradient(135deg,var(--accent),#ffca58);font-weight:700;cursor:pointer;box-shadow:0 10px 25px rgba(246,172,15,.25)}
+    .btn:hover{transform:translateY(-2px)}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(246,172,15,.45);box-shadow:none}
+    .btn.darkbtn{background:var(--primary);box-shadow:0 10px 24px rgba(15,26,44,.28)}
+    .card{background:var(--white);border-radius:24px;box-shadow:var(--shadow);padding:1.5rem}
+    .hidden{display:none!important}
+
+    nav{position:fixed;inset:0 0 auto 0;z-index:30;padding:1rem}
+    .nav{max-width:var(--max);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;border-radius:24px;background:rgba(255,255,255,.92);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+    body.dark .nav{background:rgba(23,32,51,.92)}
+    .logo{display:flex;align-items:center;gap:.65rem;color:var(--muted);font-weight:700;letter-spacing:2px}
+    .logo div{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#fff;background:var(--accent);font-size:1.5rem}
+    .menu{font-size:1.5rem;cursor:pointer}
+    .links{position:absolute;left:1rem;right:1rem;top:calc(100% + .5rem);display:flex;flex-direction:column;gap:1rem;list-style:none;padding:1.25rem;border-radius:24px;background:var(--white);box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translateY(-120%);transition:.25s}
+    .links.open{opacity:1;pointer-events:auto;transform:translateY(0)}
+    .links a{font-weight:700;color:var(--muted)}
+    .nav-actions{display:none;align-items:center;gap:.75rem}
+    .theme{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--border);border-radius:50%;background:var(--white);color:var(--dark);cursor:pointer}
+
+    .hero{min-height:100svh;display:flex;align-items:center;padding:10rem 1rem 6rem;background:linear-gradient(rgba(8,15,30,.65),rgba(8,15,30,.42)),url("https://images.trvl-media.com/lodging/26000000/25820000/25819800/25819778/c2348a81.jpg?impolicy=resizecrop&rw=1400&rh=900&ra=fill") center/cover}
+    .hero-grid{max-width:var(--max);margin:auto;display:grid;gap:2rem;width:100%}
+    .hero h1{font-family:var(--header);font-size:clamp(3rem,7vw,6rem);line-height:.95;color:#fff}
+    .hero .desc,.hero .sub{color:#fff}
+    .badge{display:inline-flex;gap:.5rem;align-items:center;padding:.45rem .9rem;border-radius:999px;color:#fff;background:rgba(255,255,255,.13);backdrop-filter:blur(12px)}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:1rem;margin-top:2rem}
+    .hero-card{max-width:430px;margin-left:auto}
+    .hero-card h3,.card h3,.card h4{font-family:var(--header)}
+    .features{display:grid;gap:.8rem;margin-top:1rem;list-style:none;color:var(--muted)}
+    .features li{display:flex;gap:.7rem;align-items:center}
+    .features i,.room-meta i,.stat i{color:var(--accent)}
+
+    .booking{margin-top:-5rem;position:relative;z-index:2}
+    .grid,.booking-grid,.auth-grid,.payment-grid,.survey-grid,.social-grid,.admin-grid,.footer-grid{display:grid;gap:1.25rem}
+    form{display:grid;gap:1rem}
+    .input{display:grid;gap:.5rem}
+    .input label{font-weight:700}
+    .input input,.input select,.input textarea{width:100%;padding:.95rem 1rem;border:1px solid var(--border);border-radius:16px;background:var(--light);color:var(--dark);outline:0}
+    .input input:focus,.input select:focus,.input textarea:focus{border-color:rgba(246,172,15,.75);box-shadow:0 0 0 4px rgba(246,172,15,.14)}
+    .summary{display:grid;gap:.85rem;margin-top:1rem}
+    .row{display:flex;justify-content:space-between;gap:1rem;padding-bottom:.85rem;border-bottom:1px solid var(--border)}
+    .row:last-child{border-bottom:0;padding-bottom:0}
+    .muted{color:var(--muted)}
+
+    .about-grid,.rooms,.feature-grid,.news-grid{display:grid;gap:1.25rem;margin-top:2rem}
+    .about-img img,.room img,.news img{height:240px;object-fit:cover;border-radius:24px;box-shadow:var(--shadow)}
+    .room-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;margin-top:2rem}
+    .filter,.sort{min-height:46px;padding:.75rem 1rem;border:1px solid var(--border);border-radius:999px;background:var(--white);color:var(--dark);cursor:pointer}
+    .filter.active{background:var(--primary);color:#fff}
+    .room{overflow:hidden;padding:0;cursor:pointer}
+    .room:hover,.room.selected{transform:translateY(-6px)}
+    .room.selected{outline:3px solid var(--accent)}
+    .room-body{display:flex;justify-content:space-between;gap:1rem;padding:1.5rem}
+    .room-body h3{color:var(--accent-dark);white-space:nowrap}
+    .room-meta{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.75rem}
+    .room-meta span{padding:.3rem .55rem;border-radius:999px;background:var(--light);color:var(--muted);font-size:.78rem;font-weight:700}
+
+    .user{background:var(--primary);color:#fff}
+    .user .sub,.user .title,.user .desc,.user label,.user .card,.user strong{color:#fff}
+    .user .card{background:rgba(255,255,255,.08);backdrop-filter:blur(14px)}
+    .user input{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.15);color:#fff}
+    .social{background:linear-gradient(180deg,#fff8ea,var(--white))}
+    body.dark .social{background:#0b1120}
+    .highlight{background:linear-gradient(135deg,var(--primary),#182740);color:#fff}
+    .highlight .desc,.highlight .muted{color:rgba(255,255,255,.76)}
+    .payment{background:var(--light)}
+    .coupon{display:grid;grid-template-columns:1fr auto;gap:.65rem}
+    .ok{color:var(--success);font-weight:700;font-size:.9rem}
+    .admin{background:linear-gradient(180deg,var(--white),var(--light))}
+    .admin-stats{display:grid;gap:1rem;margin-top:2rem}
+    .admin-stat strong{display:block;margin-top:.35rem;font-family:var(--header);font-size:2rem}
+    .table-wrap{overflow-x:auto;margin-top:1rem}
+    table{width:100%;min-width:720px;border-collapse:collapse}
+    th,td{padding:.9rem;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem}
+    th{color:var(--muted)}
+    footer{background:var(--primary);color:#fff}
+    footer .desc{color:rgba(255,255,255,.76)}
+    .footer-links{display:grid;gap:1rem;list-style:none;margin-top:1rem;color:rgba(255,255,255,.76)}
+    .footer-links li{display:flex;gap:.8rem;align-items:center}
+    .footer-links span{color:var(--accent);font-size:1.2rem}
+    .footer-social{display:flex;gap:.75rem;list-style:none;margin-top:1.25rem}
+    .footer-social a{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12)}
+    .bar{text-align:center;padding:1rem;color:rgba(255,255,255,.7);border-top:1px solid rgba(255,255,255,.1)}
+
+    .fab-wrap{position:fixed;right:1rem;bottom:1rem;display:grid;gap:.75rem;z-index:20}
+    .fab,.ai-toggle{display:grid;place-items:center;border:0;border-radius:50%;color:#fff;cursor:pointer;box-shadow:var(--shadow)}
+    .fab{width:56px;height:56px;background:var(--primary)}
+    .fab.accent{background:var(--accent)}
+    .toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%) translateY(20px);padding:.9rem 1.2rem;border-radius:999px;background:rgba(15,23,42,.94);color:#fff;box-shadow:var(--shadow);opacity:0;pointer-events:none;z-index:50;transition:.25s}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    .modal{position:fixed;inset:0;display:grid;place-items:center;padding:1rem;background:rgba(15,26,44,.62);backdrop-filter:blur(10px);opacity:0;pointer-events:none;z-index:60;transition:.2s}
+    .modal.open{opacity:1;pointer-events:auto}
+    .modal-box{width:min(560px,100%);padding:1.5rem;border-radius:24px;background:var(--white);box-shadow:var(--shadow)}
+    .modal-img img{height:240px;object-fit:cover;border-radius:18px}
+    .modal-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+    .modal-icon{display:grid;place-items:center;width:54px;height:54px;margin-bottom:1rem;border-radius:18px;background:var(--success);color:#fff;font-size:1.5rem}
+
+    .ai-box{position:fixed;right:1rem;bottom:14.25rem;width:min(380px,calc(100vw - 2rem));z-index:45;opacity:0;pointer-events:none;transform:translateY(16px) scale(.96);transition:.22s}
+    .ai-box.open{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+    .ai-panel{overflow:hidden;border:1px solid var(--border);border-radius:24px;background:rgba(255,255,255,.96);box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+    body.dark .ai-panel{background:rgba(23,32,51,.96)}
+    .ai-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem;color:#fff;background:linear-gradient(135deg,var(--primary),#243553)}
+    .ai-id{display:flex;align-items:center;gap:.8rem}
+    .ai-avatar{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,var(--accent),#ffdc7c);color:var(--primary)}
+    .ai-avatar:after{content:"";position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border:2px solid var(--primary);border-radius:50%;background:var(--success)}
+    .ai-close{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+    .ai-body{display:grid;gap:.85rem;max-height:360px;overflow:auto;padding:1rem;background:linear-gradient(180deg,rgba(248,250,252,.95),rgba(255,255,255,.98))}
+    body.dark .ai-body{background:#111827}
+    .msg{display:grid;gap:.35rem;max-width:92%;padding:.85rem .95rem;border-radius:18px;font-size:.92rem;line-height:1.55}
+    .bot{justify-self:start;background:var(--white);border:1px solid var(--border)}
+    .user-msg{justify-self:end;background:var(--primary);color:#fff}
+    .msg small{color:var(--muted);font-weight:700}
+    .chips{display:flex;gap:.5rem;overflow-x:auto;padding:0 1rem 1rem}
+    .chip{flex:0 0 auto;padding:.55rem .8rem;border:1px solid rgba(246,172,15,.35);border-radius:999px;background:rgba(246,172,15,.1);color:var(--primary);font-size:.82rem;font-weight:700;cursor:pointer}
+    .ai-form{display:grid;grid-template-columns:1fr auto;gap:.6rem;padding:1rem;border-top:1px solid var(--border);background:var(--white)}
+    body.dark .ai-form{background:#172033}
+    .ai-form input{min-width:0;padding:.85rem 1rem;border:1px solid var(--border);border-radius:999px;background:var(--light);color:var(--dark);outline:0}
+    .ai-send{display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:var(--accent);color:#fff;cursor:pointer}
+    .ai-toggle{position:fixed;right:1rem;bottom:9.25rem;width:62px;height:62px;z-index:44;background:linear-gradient(135deg,var(--primary),#253650)}
+    .pulse{position:absolute;inset:-5px;border:1px solid rgba(246,172,15,.55);border-radius:inherit;animation:pulse 1.8s ease-out infinite}
+    .ai-action{display:inline-flex;align-items:center;gap:.35rem;margin-top:.35rem;padding:.45rem .7rem;border-radius:999px;background:rgba(246,172,15,.16);color:var(--primary);font-size:.78rem;font-weight:800}
+    @keyframes pulse{from{opacity:.75;transform:scale(.92)}to{opacity:0;transform:scale(1.18)}}
+
+    @media(min-width:768px){
+      .menu{display:none}.links{position:static;flex-direction:row;align-items:center;padding:0;background:transparent;box-shadow:none;opacity:1;pointer-events:auto;transform:none}.nav-actions{display:flex}
+      .hero-grid,.booking-grid,.auth-grid,.payment-grid,.survey-grid,.social-grid,.footer-grid{grid-template-columns:repeat(2,1fr);align-items:center}
+      .booking form{grid-template-columns:repeat(2,1fr)}
+      .rooms,.feature-grid,.news-grid{grid-template-columns:repeat(3,1fr)}
+      .admin-stats{grid-template-columns:repeat(4,1fr)}
+    }
+    @media(min-width:1024px){.booking form{grid-template-columns:repeat(4,1fr);align-items:end}.about-grid{grid-template-columns:repeat(2,1fr)}.social-grid{grid-template-columns:1.2fr .8fr}}
+    @media(max-width:520px){.ai-box{right:.75rem;bottom:13.75rem;width:calc(100vw - 1.5rem)}.ai-toggle{right:.75rem;bottom:9rem}.ai-body{max-height:330px}.coupon{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav">
+      <a href="#home" class="logo"><div>H</div><span>HOTEL<br>MIRANDA</span></a>
+      <div class="menu" id="menu"><i class="ri-menu-line"></i></div>
+      <ul class="links" id="links">
+        <li><a href="#home">Ana Sayfa</a></li><li><a href="#about">Hakkimizda</a></li><li><a href="#rooms">Odalar</a></li>
+        <li><a href="#user">Uye Girisi</a></li><li><a href="#payment">Odeme</a></li><li><a href="#survey">Anket</a></li><li><a href="#admin">Admin</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme" id="theme" type="button"><i class="ri-moon-line"></i></button>
+        <button class="btn ghost" data-scroll="#user">Giris</button>
+        <button class="btn" data-scroll="#booking">Rezervasyon Yap</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="home">
+    <div class="hero-grid">
+      <div>
+        <span class="badge"><i class="ri-award-line"></i> Premium konaklama deneyimi</span>
+        <p class="sub" style="margin-top:1.2rem">HOTEL MIRANDA</p>
+        <h1>The Perfect Base For You</h1>
+        <p class="desc">Rezervasyon, uye girisi, odeme, anket, admin paneli ve Miranda AI asistanini tek sayfada bulusturan modern otel deneyimi.</p>
+        <div class="hero-actions"><button class="btn" data-scroll="#booking">Hemen Rezervasyon</button><button class="btn ghost" data-scroll="#rooms">Odalarimizi Incele</button></div>
+      </div>
+      <aside class="card hero-card">
+        <h3>Bugun otelde neler hazir?</h3>
+        <p class="muted">Ziyaretciyi sadece karsilayan degil, yonlendiren ve cevaplayan profesyonel bir web deneyimi.</p>
+        <ul class="features">
+          <li><i class="ri-check-line"></i> Oda detay pencereleri</li><li><i class="ri-check-line"></i> Kuponlu rezervasyon</li>
+          <li><i class="ri-check-line"></i> Uye paneli ve odeme akisi</li><li><i class="ri-check-line"></i> Admin paneli ve AI asistan</li>
+        </ul>
+      </aside>
+    </div>
+  </header>
+
+  <section class="booking" id="booking">
+    <div class="section">
+      <div class="card">
+        <div class="booking-grid">
+          <div>
+            <p class="sub">REZERVASYON</p><h2 class="title">Akilli rezervasyon paneli</h2>
+            <p class="desc">Oda secimi, tarih dogrulamasi, kupon indirimi ve odeme akisi tek noktadan calisir.</p>
+            <form id="bookingForm">
+              <div class="input"><label>Giris Tarihi</label><input type="date" id="arrival" required></div>
+              <div class="input"><label>Cikis Tarihi</label><input type="date" id="departure" required></div>
+              <div class="input"><label>Misafir Sayisi</label><select id="guests" required><option value="">Seciniz</option><option>1</option><option>2</option><option>3</option><option>4</option><option value="5">5+</option></select></div>
+              <div class="input"><label>Ek Not</label><input id="note" placeholder="Erken giris, bebek yatagi..."></div>
+              <button class="btn" type="submit">Musaitligi Kontrol Et</button>
+            </form>
+          </div>
+          <aside class="card">
+            <h3>Secim ozetiniz</h3>
+            <div class="summary" id="bookingSummary"></div>
+            <p class="desc" id="bookingMsg"></p>
+            <button class="btn darkbtn" id="goPayment" type="button">Odemeye Gec</button>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="booking-grid">
+      <div class="about-grid">
+        <div class="about-img"><img src="https://img.paratic.com/dosya/2015/01/dunyanin-en-luks-otel-zincirleri.jpg" alt="Hotel suite"></div>
+        <div class="card"><h4>Guclu kullanici deneyimi</h4><p class="desc">Sadece guzel gorunen degil, kullaniciyi rezervasyona tasiyan akilli bir akis.</p></div>
+        <div class="about-img"><img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/30/60/90/5f/caption.jpg?w=1200&h=-1&s=1" alt="Luxury hotel"></div>
+        <div class="card"><h4>Miranda AI karsilama</h4><p class="desc">Oda, rezervasyon, odeme, kupon ve admin hakkinda hizli cevaplar verir.</p></div>
+      </div>
+      <div>
+        <p class="sub">HAKKIMIZDA</p><h2 class="title">Discover Our Underground</h2>
+        <p class="desc">Profesyonel gorunum, modern fonksiyonlar ve tek HTML icinde calisan gelismis otel deneyimi.</p>
+        <button class="btn" data-scroll="#user">Uye Panelini Ac</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="rooms">
+    <p class="sub" style="text-align:center">ODALAR</p><h2 class="title" style="text-align:center">Hand Picked Rooms</h2>
+    <div class="room-tools">
+      <button class="filter active" data-filter="all">Tum Odalar</button><button class="filter" data-filter="couple">Ciftler</button>
+      <button class="filter" data-filter="family">Aile</button><button class="filter" data-filter="luxury">Luks</button>
+      <select class="sort" id="sort"><option value="default">Varsayilan siralama</option><option value="asc">Fiyat artan</option><option value="desc">Fiyat azalan</option></select>
+    </div>
+    <div class="rooms" id="roomGrid">
+      <article class="card room" data-room="Deluxe Suite" data-price="399" data-cat="couple">
+        <img src="https://i0.wp.com/www.dunyabuyuk.com/wp-content/uploads/2016/02/Londra-The-royal-Penthouse.jpg?resize=618%2C348" alt="Deluxe Suite">
+        <div class="room-body"><div><h4>Deluxe Suite</h4><p class="muted">Konforu yuksek, cift kisilik premium oda.</p><div class="room-meta"><span><i class="ri-user-heart-line"></i> 2 kisi</span><span><i class="ri-wifi-line"></i> Wi-Fi</span><span><i class="ri-cup-line"></i> Kahvalti</span></div></div><h3>$399<span>/gece</span></h3></div>
+      </article>
+      <article class="card room" data-room="Family Suite" data-price="599" data-cat="family">
+        <img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/58/b0/60/deluxe-bosphorus.jpg?w=1200&h=-1&s=1" alt="Family Suite">
+        <div class="room-body"><div><h4>Family Suite</h4><p class="muted">Aileler icin genis yasam alani.</p><div class="room-meta"><span><i class="ri-group-line"></i> 4 kisi</span><span><i class="ri-home-heart-line"></i> Salon</span><span><i class="ri-restaurant-line"></i> Mini mutfak</span></div></div><h3>$599<span>/gece</span></h3></div>
+      </article>
+      <article class="card room" data-room="Luxury Penthouse" data-price="799" data-cat="luxury">
+        <img src="https://nukadecor.com/wp-content/uploads/2018/11/shutterstock-76592767-1.png" alt="Luxury Penthouse">
+        <div class="room-body"><div><h4>Luxury Penthouse</h4><p class="muted">VIP servis ve panoramik konfor.</p><div class="room-meta"><span><i class="ri-vip-crown-line"></i> VIP</span><span><i class="ri-sun-line"></i> Manzara</span><span><i class="ri-service-line"></i> Ozel servis</span></div></div><h3>$799<span>/gece</span></h3></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="sub" style="text-align:center">OZELLIKLER</p><h2 class="title" style="text-align:center">Core Features</h2>
+    <div class="feature-grid">
+      <div class="card"><h4>Tarih dogrulamasi</h4><p class="desc">Gecersiz rezervasyonlar sistem tarafindan durdurulur.</p></div>
+      <div class="card"><h4>Kupon sistemi</h4><p class="desc">MIRANDA10 ve VIP20 kodlariyla indirim uygulanir.</p></div>
+      <div class="card"><h4>Admin paneli</h4><p class="desc">Rezervasyon, gelir, kullanici ve anket verileri izlenir.</p></div>
+      <div class="card"><h4>Miranda AI</h4><p class="desc">Sayfa hakkinda sorulara cevap verir ve ilgili bolume yonlendirir.</p></div>
+      <div class="card"><h4>Koyu tema</h4><p class="desc">Tema tercihi localStorage ile saklanir.</p></div>
+      <div class="card"><h4>Mobil uyum</h4><p class="desc">Telefon, tablet ve masaustunde responsive calisir.</p></div>
+    </div>
+  </section>
+
+  <section class="user" id="user">
+    <div class="section">
+      <div class="auth-grid">
+        <div>
+          <p class="sub">UYE PANELI</p><h2 class="title">E-posta ve sifre ile giris</h2>
+          <p class="desc">Kayit ol, giris yap ve rezervasyon durumunu panelden takip et.</p>
+          <form id="authForm">
+            <div class="input"><label>Ad Soyad</label><input id="authName" placeholder="Sadece kayit icin"></div>
+            <div class="input"><label>E-posta</label><input id="authEmail" type="email" required placeholder="ornek@hotel.com"></div>
+            <div class="input"><label>Sifre</label><input id="authPass" type="password" required placeholder="En az 6 karakter"></div>
+            <div class="hero-actions"><button class="btn" type="submit">Giris Yap</button><button class="btn ghost" id="register" type="button">Kayit Ol</button><button class="btn ghost hidden" id="logout" type="button">Cikis Yap</button></div>
+            <p class="muted" id="authInfo">Henuz giris yapilmadi.</p>
+          </form>
+        </div>
+        <aside class="card">
+          <h3>Hesap ozeti</h3><p id="userState">Aktif oturum yok.</p>
+          <div class="admin-stats">
+            <div class="card"><h4>Aktif Kullanici</h4><strong id="dashUser">Misafir</strong></div>
+            <div class="card"><h4>Rezervasyon</h4><strong id="dashRes">0</strong></div>
+            <div class="card"><h4>Odeme</h4><strong id="dashPay">Bekliyor</strong></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="social">
+    <div class="section">
+      <div class="social-grid">
+        <div class="card highlight"><p class="sub">SOSYAL MEDYA VE REKLAM</p><h3>Kampanyalari boslukta birakmayin</h3><p class="desc">Instagram, Facebook ve LinkedIn icin kampanya odakli CTA alanlari hazirdir.</p><div class="hero-actions"><a class="btn" href="https://instagram.com" target="_blank" rel="noreferrer">Instagram</a><a class="btn ghost" href="https://facebook.com" target="_blank" rel="noreferrer">Facebook</a></div></div>
+        <div class="card"><h4>Medya kontrol listesi</h4><div class="summary"><div class="row"><span>Instagram reels</span><strong>Aktif</strong></div><div class="row"><span>Facebook lead</span><strong>Aktif</strong></div><div class="row"><span>LinkedIn tanitim</span><strong>Hazir</strong></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="payment" id="payment">
+    <div class="section">
+      <div class="payment-grid">
+        <div>
+          <p class="sub">ODEME</p><h2 class="title">Kart bilgileri ile tamamlayin</h2>
+          <p class="desc">Demo akisidir. Kart numarasi saklanmaz, sadece son 4 hane kayitlanir.</p>
+          <form id="payForm">
+            <div class="input"><label>Kart Uzerindeki Isim</label><input id="cardName" required placeholder="Ad Soyad"></div>
+            <div class="input"><label>Kart Numarasi</label><input id="cardNo" inputmode="numeric" maxlength="19" required placeholder="0000 0000 0000 0000"></div>
+            <div class="payment-grid"><div class="input"><label>Son Kullanma</label><input id="expiry" maxlength="5" required placeholder="AA/YY"></div><div class="input"><label>CVC</label><input id="cvc" inputmode="numeric" maxlength="4" required placeholder="123"></div></div>
+            <div class="input"><label>Indirim Kodu</label><div class="coupon"><input id="coupon" placeholder="MIRANDA10 veya VIP20"><button class="btn darkbtn" id="applyCoupon" type="button">Uygula</button></div><span class="ok" id="couponInfo">Aktif indirim kodu yok.</span></div>
+            <button class="btn" type="submit">Guvenli Odemeyi Tamamla</button>
+          </form>
+        </div>
+        <aside class="card"><h3>Odeme ozeti</h3><div class="summary" id="paymentSummary"></div></aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="survey">
+    <div class="survey-grid">
+      <div class="card"><p class="sub">MEMNUNIYET ANKETI</p><h3>Konaklama deneyimini olcun</h3><p class="desc">Kullanici puan ve yorum birakabilir.</p>
+        <form id="surveyForm">
+          <div class="input"><label>Genel puan</label><select id="rating" required><option value="">Seciniz</option><option value="5">5 - Mukemmel</option><option value="4">4 - Cok iyi</option><option value="3">3 - Orta</option><option value="2">2 - Gelistirilmeli</option><option value="1">1 - Zayif</option></select></div>
+          <div class="input"><label>Onemli alan</label><select id="topic" required><option value="">Seciniz</option><option>Oda kalitesi</option><option>Odeme kolayligi</option><option>Rezervasyon hizi</option><option>Sosyal medya kampanyalari</option></select></div>
+          <div class="input"><label>Yorum</label><textarea id="comment" rows="4" placeholder="Dusunceniz"></textarea></div>
+          <button class="btn" type="submit">Anketi Gonder</button>
+        </form>
+      </div>
+      <aside class="card"><h4>Anket ozeti</h4><div class="summary"><div class="row"><span>Son puan</span><strong id="lastRating">Yok</strong></div><div class="row"><span>Son konu</span><strong id="lastTopic">Yok</strong></div><div class="row"><span>Toplam anket</span><strong id="surveyCount">0</strong></div></div></aside>
+    </div>
+  </section>
+
+  <section class="admin" id="admin">
+    <div class="section">
+      <p class="sub">ADMIN PANELI</p><h2 class="title">Rezervasyon ve veri kontrol merkezi</h2><p class="desc">Tek HTML demo yapisinda localStorage verilerini okuyarak raporlar.</p>
+      <div class="admin-stats">
+        <div class="card admin-stat"><span>Toplam Rezervasyon</span><strong id="adminRes">0</strong></div>
+        <div class="card admin-stat"><span>Toplam Gelir</span><strong id="adminRevenue">$0</strong></div>
+        <div class="card admin-stat"><span>Kayitli Kullanici</span><strong id="adminUsers">0</strong></div>
+        <div class="card admin-stat"><span>Anket Sayisi</span><strong id="adminSurveys">0</strong></div>
+      </div>
+      <div class="card" style="margin-top:1.25rem">
+        <div class="booking-grid"><div><h3>Son rezervasyonlar</h3><p class="desc">Odeme tamamlandikca tablo otomatik guncellenir.</p></div><button class="btn darkbtn" id="refreshAdmin">Paneli Yenile</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Misafir</th><th>Oda</th><th>Tarih</th><th>Gece</th><th>Toplam</th><th>Durum</th></tr></thead><tbody id="adminTable"><tr><td colspan="6">Henuz rezervasyon yok.</td></tr></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="section footer-grid">
+      <div><div class="logo"><div>H</div><span>HOTEL<br>MIRANDA</span></div><p class="desc">Rezervasyon alabilen, kullaniciyi bilgilendiren ve modern hissettiren otel arayuzu.</p><ul class="footer-social"><li><a href="https://youtube.com" target="_blank"><i class="ri-youtube-fill"></i></a></li><li><a href="https://instagram.com" target="_blank"><i class="ri-instagram-line"></i></a></li><li><a href="https://facebook.com" target="_blank"><i class="ri-facebook-fill"></i></a></li></ul></div>
+      <div><h4>Servisler</h4><ul class="footer-links"><li><span><i class="ri-calendar-line"></i></span><a href="#booking">Online rezervasyon</a></li><li><span><i class="ri-user-settings-line"></i></span><a href="#user">Uye profili</a></li><li><span><i class="ri-dashboard-3-line"></i></span><a href="#admin">Admin paneli</a></li><li><span><i class="ri-robot-2-line"></i></span><a href="#" id="openAiFooter">AI asistan</a></li></ul></div>
+      <div><h4>Iletisim</h4><ul class="footer-links"><li><span><i class="ri-phone-fill"></i></span><div><strong>Telefon</strong><p>+90 212 000 00 00</p></div></li><li><span><i class="ri-mail-line"></i></span><div><strong>E-posta</strong><p>info@hotelmiranda.com</p></div></li><li><span><i class="ri-map-pin-2-fill"></i></span><div><strong>Konum</strong><p>Istanbul, Turkiye</p></div></li></ul></div>
+    </div>
+    <div class="bar">Copyright © 2026 Hotel Miranda. All rights reserved.</div>
+  </footer>
+
+  <section class="ai-box" id="aiBox">
+    <div class="ai-panel">
+      <div class="ai-head"><div class="ai-id"><div class="ai-avatar"><i class="ri-robot-2-line"></i></div><div><strong>Miranda AI Asistan</strong><br><small>Oda, rezervasyon ve otel bilgileri</small></div></div><button class="ai-close" id="aiClose"><i class="ri-close-line"></i></button></div>
+      <div class="ai-body" id="aiMessages"><div class="msg bot"><small>Miranda AI</small>Merhaba, ben Hotel Miranda'nin mini asistani. Oda, rezervasyon, odeme, kupon ve admin paneli hakkinda yardimci olabilirim.</div></div>
+      <div class="chips"><button class="chip" data-q="En ucuz oda hangisi">En ucuz oda</button><button class="chip" data-q="Rezervasyon nasil yapilir">Rezervasyon</button><button class="chip" data-q="Kupon kodu var mi">Kupon</button><button class="chip" data-q="Admin paneli ne ise yarar">Admin</button></div>
+      <form class="ai-form" id="aiForm"><input id="aiInput" autocomplete="off" placeholder="Sorunuzu yazin..."><button class="ai-send"><i class="ri-send-plane-2-line"></i></button></form>
+    </div>
+  </section>
+  <button class="ai-toggle" id="aiToggle"><span class="pulse"></span><i class="ri-robot-2-line"></i></button>
+
+  <div class="fab-wrap"><button class="fab accent" id="payFab"><i class="ri-bank-card-line"></i></button><button class="fab" id="topBtn"><i class="ri-arrow-up-line"></i></button></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="modal" id="roomModal">
+    <div class="modal-box">
+      <div class="modal-img"><img id="modalImg" alt="Oda detayi"></div>
+      <p class="sub" style="margin-top:1rem">ODA DETAYI</p><h3 id="modalTitle"></h3><p class="desc" id="modalDesc"></p><ul class="features" id="modalFeatures"></ul>
+      <div class="modal-actions"><button class="btn" id="selectRoomBtn">Bu Odayi Sec</button><button class="btn ghost" data-close="roomModal">Kapat</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="successModal">
+    <div class="modal-box"><div class="modal-icon"><i class="ri-check-line"></i></div><h3>Rezervasyon kaydi olusturuldu</h3><p class="desc" id="successText"></p><div class="modal-actions"><button class="btn" id="seePanel">Paneli Gor</button><button class="btn ghost" data-close="successModal">Kapat</button></div></div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded",()=>{
+      const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+      const keys={res:"hm_res",users:"hm_users",session:"hm_session",surveys:"hm_surveys",payments:"hm_payments"};
+      const state={room:null,booking:null,user:null,coupon:null,pendingRoom:null};
+      const coupons={MIRANDA10:{label:"MIRANDA10",discount:.10},VIP20:{label:"VIP20",discount:.20}};
+      const read=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
+      const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+      const money=n=>"$"+Number(n||0).toLocaleString("en-US");
+      const toast=(m,t="info")=>{const el=$("#toast");el.textContent=m;el.style.background=t==="error"?"rgba(127,29,29,.96)":t==="success"?"rgba(22,101,52,.96)":"rgba(15,23,42,.94)";el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2800)};
+      const scrollToId=id=>document.querySelector(id)?.scrollIntoView({behavior:"smooth",block:"start"});
+      const nights=(a,d)=>Math.ceil((new Date(d)-new Date(a))/(1000*60*60*24));
+
+      function discount(total){if(!state.coupon)return{discountAmount:0,payableTotal:total};const discountAmount=Math.round(total*state.coupon.discount);return{discountAmount,payableTotal:total-discountAmount}}
+      function applyCouponToBooking(){if(!state.booking)return;const d=discount(state.booking.total);state.booking.discountCode=state.coupon?.label||"";state.booking.discountAmount=d.discountAmount;state.booking.payableTotal=d.payableTotal;updateBooking();updatePayment("Odeme bekleniyor")}
+
+      function updateBooking(){
+        const b=state.booking,r=state.room,disc=b?.discountAmount||0,total=b?money(b.payableTotal||b.total):"$0";
+        $("#bookingSummary").innerHTML=`<div class="row"><span class="muted">Oda</span><strong>${r?r.name:"Henuz secilmedi"}</strong></div><div class="row"><span class="muted">Geceleme</span><strong>${b?b.nights:"-"}</strong></div><div class="row"><span class="muted">Indirim</span><strong>${disc?"-"+money(disc):"$0"}</strong></div><div class="row"><span class="muted">Toplam</span><strong>${total}</strong></div><div class="row"><span class="muted">Durum</span><strong>${b?"Odeme icin hazir":r?"Tarih bekleniyor":"Hazir"}</strong></div>`;
+        $("#bookingMsg").textContent=b?`${b.arrival} - ${b.departure} tarihleri icin ${b.guests} misafirlik rezervasyon hazirlandi.`:r?`${r.name} secildi. Tarih ve misafir bilgisini tamamlayin.`:"Oda secerek rezervasyona baslayin.";
+      }
+      function updatePayment(status="Hazir degil"){
+        const b=state.booking,disc=b?.discountAmount||0,pay=b?.payableTotal||b?.total||0;
+        $("#paymentSummary").innerHTML=`<div class="row"><span class="muted">Secilen Oda</span><strong>${state.room?state.room.name:"Yok"}</strong></div><div class="row"><span class="muted">Misafir</span><strong>${b?b.guests:"-"}</strong></div><div class="row"><span class="muted">Ara Toplam</span><strong>${b?money(b.total):"$0"}</strong></div><div class="row"><span class="muted">Indirim</span><strong>${disc?"-"+money(disc):"$0"}</strong></div><div class="row"><span class="muted">Odenecek</span><strong>${b?money(pay):"$0"}</strong></div><div class="row"><span class="muted">Durum</span><strong>${status}</strong></div>`;
+      }
+      function updateDashboard(){
+        const res=read(keys.res),pays=read(keys.payments),email=state.user?.email;
+        $("#dashUser").textContent=state.user?state.user.name:"Misafir";$("#dashRes").textContent=email?res.filter(x=>x.email===email).length:"0";$("#dashPay").textContent=email&&pays.some(x=>x.email===email)?"Tamamlandi":"Bekliyor";
+        $("#userState").textContent=state.user?`${state.user.email} ile oturum acildi.`:"Aktif oturum yok.";$("#logout").classList.toggle("hidden",!state.user);
+      }
+      function updateSurvey(){
+        const s=read(keys.surveys),last=s[s.length-1];$("#surveyCount").textContent=s.length;$("#lastRating").textContent=last?last.rating+"/5":"Yok";$("#lastTopic").textContent=last?last.topic:"Yok";
+      }
+      function updateAdmin(){
+        const res=read(keys.res),pays=read(keys.payments),users=read(keys.users),surveys=read(keys.surveys),revenue=pays.reduce((a,b)=>a+Number(b.total||0),0);
+        $("#adminRes").textContent=res.length;$("#adminRevenue").textContent=money(revenue);$("#adminUsers").textContent=users.length;$("#adminSurveys").textContent=surveys.length;
+        $("#adminTable").innerHTML=res.length?res.slice().reverse().map(x=>`<tr><td>${x.name}</td><td>${x.room}</td><td>${x.arrival} - ${x.departure}</td><td>${x.nights}</td><td>${money(x.payableTotal||x.total)}</td><td>Onaylandi</td></tr>`).join(""):`<tr><td colspan="6">Henuz rezervasyon yok.</td></tr>`;
+      }
+      function setTheme(m){document.body.classList.toggle("dark",m==="dark");localStorage.setItem("hm_theme",m);$("#theme").innerHTML=m==="dark"?'<i class="ri-sun-line"></i>':'<i class="ri-moon-line"></i>'}
+      function filterRooms(){
+        const f=$(".filter.active").dataset.filter,cards=Array.from($$(".room"));
+        if($("#sort").value==="asc")cards.sort((a,b)=>+a.dataset.price-+b.dataset.price);
+        if($("#sort").value==="desc")cards.sort((a,b)=>+b.dataset.price-+a.dataset.price);
+        cards.forEach(c=>$("#roomGrid").appendChild(c));
+        cards.forEach(c=>c.classList.toggle("hidden",!(f==="all"||c.dataset.cat===f)));
+      }
+      function selectRoom(card){
+        $$(".room").forEach(c=>c.classList.remove("selected"));card.classList.add("selected");
+        state.room={name:card.dataset.room,price:+card.dataset.price};updateBooking();updatePayment("Oda secildi");toast(`Secilen oda: ${state.room.name}`,"success");
+      }
+      function openRoom(card){
+        state.pendingRoom=card;$("#modalImg").src=card.querySelector("img").src;$("#modalTitle").textContent=`${card.dataset.room} - ${money(card.dataset.price)}/gece`;$("#modalDesc").textContent=card.querySelector("p").textContent;
+        $("#modalFeatures").innerHTML=Array.from(card.querySelectorAll(".room-meta span")).map(x=>`<li>${x.innerHTML}</li>`).join("");$("#roomModal").classList.add("open");
+      }
+
+      $("#menu").onclick=()=>{$("#links").classList.toggle("open");$("#menu").innerHTML=$("#links").classList.contains("open")?'<i class="ri-close-line"></i>':'<i class="ri-menu-line"></i>'};
+      $$("[data-scroll]").forEach(b=>b.onclick=()=>scrollToId(b.dataset.scroll));
+      $$(".links a").forEach(a=>a.onclick=()=>$("#links").classList.remove("open"));
+      $("#theme").onclick=()=>setTheme(document.body.classList.contains("dark")?"light":"dark");
+      $$(".filter").forEach(b=>b.onclick=()=>{$$(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");filterRooms()});
+      $("#sort").onchange=filterRooms;
+      $$(".room").forEach(c=>c.onclick=()=>openRoom(c));
+      $("#selectRoomBtn").onclick=()=>{selectRoom(state.pendingRoom);$("#roomModal").classList.remove("open");scrollToId("#booking")};
+      $$("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).classList.remove("open"));
+      $$(".modal").forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove("open")});
+
+      $("#bookingForm").onsubmit=e=>{
+        e.preventDefault();const a=$("#arrival").value,d=$("#departure").value,g=$("#guests").value,n=$("#note").value.trim();
+        if(!state.room)return toast("Lutfen once oda secin.","error");if(!a||!d||!g)return toast("Tum rezervasyon alanlarini doldurun.","error");
+        const ng=nights(a,d);if(Number.isNaN(ng)||ng<=0)return toast("Cikis tarihi giristen sonra olmali.","error");
+        state.booking={arrival:a,departure:d,guests:g,note:n,nights:ng,total:ng*state.room.price,ready:true};applyCouponToBooking();updateBooking();updatePayment("Odeme bekleniyor");toast("Rezervasyon bilgileri hazirlandi.","success");
+      };
+      $("#goPayment").onclick=()=>state.booking?.ready?scrollToId("#payment"):toast("Once rezervasyon bilgilerini tamamlayin.","error");
+
+      function authFields(){return{name:$("#authName").value.trim(),email:$("#authEmail").value.trim().toLowerCase(),pass:$("#authPass").value.trim()}}
+      $("#register").onclick=()=>{const f=authFields(),users=read(keys.users);if(!f.name||!f.email||f.pass.length<6)return toast("Kayit bilgileri eksik.","error");if(users.some(u=>u.email===f.email))return toast("E-posta zaten kayitli.","error");const u={name:f.name,email:f.email,password:f.pass};users.push(u);write(keys.users,users);localStorage.setItem(keys.session,JSON.stringify(u));state.user=u;$("#authInfo").textContent="Kayit tamamlandi ve giris yapildi.";updateDashboard();updateAdmin();toast("Hesap olusturuldu.","success")};
+      $("#authForm").onsubmit=e=>{e.preventDefault();const f=authFields(),u=read(keys.users).find(x=>x.email===f.email&&x.password===f.pass);if(!u)return toast("E-posta veya sifre hatali.","error");localStorage.setItem(keys.session,JSON.stringify(u));state.user=u;$("#authInfo").textContent="Giris basarili.";updateDashboard();toast(`Hos geldiniz, ${u.name}.`,"success")};
+      $("#logout").onclick=()=>{localStorage.removeItem(keys.session);state.user=null;$("#authInfo").textContent="Oturum kapatildi.";updateDashboard();toast("Cikis yapildi.","success")};
+
+      $("#cardNo").oninput=e=>{const d=e.target.value.replace(/\D/g,"").slice(0,16);e.target.value=d.replace(/(\d{4})(?=\d)/g,"$1 ").trim()};
+      $("#expiry").oninput=e=>{const d=e.target.value.replace(/\D/g,"").slice(0,4);e.target.value=d.length>2?`${d.slice(0,2)}/${d.slice(2)}`:d};
+      $("#cvc").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,4);
+      $("#applyCoupon").onclick=()=>{const code=$("#coupon").value.trim().toUpperCase();if(!code){state.coupon=null;$("#couponInfo").textContent="Aktif indirim kodu yok.";applyCouponToBooking();return toast("Indirim kodu temizlendi.")}if(!coupons[code]){state.coupon=null;$("#couponInfo").textContent="Gecersiz kod. MIRANDA10 veya VIP20 deneyin.";applyCouponToBooking();return toast("Gecersiz indirim kodu.","error")}state.coupon=coupons[code];$("#couponInfo").textContent=`${code} aktif: %${Math.round(state.coupon.discount*100)} indirim uygulandi.`;applyCouponToBooking();toast("Indirim kodu uygulandi.","success")};
+
+      $("#payForm").onsubmit=e=>{
+        e.preventDefault();if(!state.booking||!state.room)return toast("Odeme oncesi rezervasyon tamamlanmali.","error");if(!state.user){toast("Odeme icin once uye girisi yapin.","error");return scrollToId("#user")}
+        const name=$("#cardName").value.trim(),no=$("#cardNo").value.replace(/\s/g,""),ex=$("#expiry").value.trim(),cvc=$("#cvc").value.trim();
+        if(!name||no.length!==16||!/^\d{2}\/\d{2}$/.test(ex)||cvc.length<3)return toast("Kart bilgilerini dogru formatta girin.","error");
+        const res=read(keys.res),pays=read(keys.payments),record={id:Date.now(),room:state.room.name,total:state.booking.total,discountCode:state.booking.discountCode||"",discountAmount:state.booking.discountAmount||0,payableTotal:state.booking.payableTotal||state.booking.total,nights:state.booking.nights,arrival:state.booking.arrival,departure:state.booking.departure,guests:state.booking.guests,note:state.booking.note,email:state.user.email,name:state.user.name};
+        res.push(record);pays.push({id:Date.now()+1,reservationId:record.id,email:state.user.email,total:record.payableTotal,discountCode:record.discountCode,cardLast4:no.slice(-4),paidAt:new Date().toISOString()});
+        write(keys.res,res);write(keys.payments,pays);updatePayment("Odeme tamamlandi");updateDashboard();updateAdmin();$("#successText").textContent=`${record.name} adina ${record.room} rezervasyonu kaydedildi. Odenecek tutar: ${money(record.payableTotal)}.`;$("#successModal").classList.add("open");toast("Odeme basarili, rezervasyon kaydedildi.","success");e.target.reset()
+      };
+
+      $("#surveyForm").onsubmit=e=>{e.preventDefault();const r=$("#rating").value,t=$("#topic").value,c=$("#comment").value.trim();if(!r||!t)return toast("Anket icin puan ve konu secin.","error");const s=read(keys.surveys);s.push({id:Date.now(),rating:r,topic:t,comment:c,email:state.user?.email||"anonymous"});write(keys.surveys,s);updateSurvey();updateAdmin();e.target.reset();toast("Anketiniz icin tesekkur ederiz.","success")};
+      $("#refreshAdmin").onclick=()=>{updateAdmin();toast("Admin paneli guncellendi.","success")};
+      $("#seePanel").onclick=()=>{$("#successModal").classList.remove("open");scrollToId("#user")};
+      $("#payFab").onclick=()=>scrollToId("#payment");$("#topBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+
+      const today=new Date().toISOString().split("T")[0];$("#arrival").min=today;$("#departure").min=today;$("#arrival").onchange=e=>$("#departure").min=e.target.value||today;
+
+      const norm=s=>s.toLowerCase().replace(/[ıİ]/g,"i").replace(/[ğĞ]/g,"g").replace(/[üÜ]/g,"u").replace(/[şŞ]/g,"s").replace(/[öÖ]/g,"o").replace(/[çÇ]/g,"c");
+      const esc=s=>{const d=document.createElement("div");d.textContent=s;return d.innerHTML};
+      function addMsg(m,who="bot"){const el=document.createElement("div");el.className=`msg ${who==="bot"?"bot":"user-msg"}`;el.innerHTML=who==="bot"?`<small>Miranda AI</small>${m}`:esc(m);$("#aiMessages").appendChild(el);$("#aiMessages").scrollTop=$("#aiMessages").scrollHeight}
+      function aiAnswer(q){
+        const n=norm(q);
+        if(n.includes("en ucuz")||n.includes("uygun fiyat"))return{text:'En uygun fiyatli oda Deluxe Suite: $399/gece. <span class="ai-action"><i class="ri-arrow-right-line"></i> Odalara gidiliyor</span>',target:"#rooms"};
+        if(n.includes("toplam")||n.includes("ne kadar"))return state.booking?{text:`Secili rezervasyon tutari ${money(state.booking.payableTotal||state.booking.total)}. ${state.booking.discountCode?state.booking.discountCode+" indirimi uygulanmis.":"Indirim uygulanmamis."}`,target:"#payment"}:{text:'Toplam icin once oda ve tarih secmelisiniz. <span class="ai-action"><i class="ri-arrow-right-line"></i> Rezervasyona gidiliyor</span>',target:"#booking"};
+        if(n.includes("kupon")||n.includes("indirim"))return{text:'MIRANDA10 kodu %10, VIP20 kodu %20 indirim uygular. <span class="ai-action"><i class="ri-arrow-right-line"></i> Odeme bolumune gidiliyor</span>',target:"#payment"};
+        if(n.includes("admin")||n.includes("gelir"))return{text:'Admin paneli toplam rezervasyon, gelir, kullanici ve anket sayisini gosterir. <span class="ai-action"><i class="ri-arrow-right-line"></i> Admin paneline gidiliyor</span>',target:"#admin"};
+        if(n.includes("oda")||n.includes("suite"))return{text:state.room?`Secili odaniz ${state.room.name}. Gecelik fiyat ${money(state.room.price)}.`:'Oda kartina tiklayarak detay penceresinden secim yapabilirsiniz. <span class="ai-action"><i class="ri-arrow-right-line"></i> Odalara gidiliyor</span>',target:"#rooms"};
+        if(n.includes("rezervasyon")||n.includes("tarih"))return{text:'Rezervasyon icin once oda secin, sonra giris-cikis tarihi ve misafir sayisini doldurun. <span class="ai-action"><i class="ri-arrow-right-line"></i> Rezervasyona gidiliyor</span>',target:"#booking"};
+        if(n.includes("uye")||n.includes("giris")||n.includes("kayit"))return{text:'Uye panelinde e-posta ve sifreyle kayit olabilir veya giris yapabilirsiniz. <span class="ai-action"><i class="ri-arrow-right-line"></i> Uye paneline gidiliyor</span>',target:"#user"};
+        if(n.includes("anket")||n.includes("yorum"))return{text:'Anket bolumunde puan, konu ve yorum birakabilirsiniz. <span class="ai-action"><i class="ri-arrow-right-line"></i> Ankete gidiliyor</span>',target:"#survey"};
+        return{text:"Rezervasyon, oda, odeme, kupon, uye paneli, anket veya admin paneli hakkinda soru sorabilirsiniz.",target:null}
+      }
+      function ask(q){q=q.trim();if(!q)return;addMsg(q,"user");setTimeout(()=>{const a=aiAnswer(q);addMsg(a.text,"bot");if(a.target)setTimeout(()=>scrollToId(a.target),520)},350)}
+      $("#aiToggle").onclick=()=>{$("#aiBox").classList.toggle("open");setTimeout(()=>$("#aiInput").focus(),100)};
+      $("#aiClose").onclick=()=>$("#aiBox").classList.remove("open");
+      $("#aiForm").onsubmit=e=>{e.preventDefault();ask($("#aiInput").value);$("#aiInput").value=""};
+      $$(".chip").forEach(c=>c.onclick=()=>{$("#aiBox").classList.add("open");ask(c.dataset.q)});
+      $("#openAiFooter").onclick=e=>{e.preventDefault();$("#aiBox").classList.add("open");ask("Otel hakkinda bilgi ver")};
+
+      const sess=localStorage.getItem(keys.session);if(sess){try{state.user=JSON.parse(sess)}catch{}}
+      setTheme(localStorage.getItem("hm_theme")||"light");filterRooms();updateBooking();updatePayment();updateDashboard();updateSurvey();updateAdmin();
+    });
+  </script>
+</body>
+</html>
+```
